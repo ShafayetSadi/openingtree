@@ -17,6 +17,7 @@ import MuiCollapse from '@material-ui/core/Collapse';
 import * as SitePolicy from '../../app/SitePolicy'
 import { Radio, FormControlLabel, RadioGroup, FormHelperText, FormControl, FormLabel} from '@material-ui/core';
 import deepEqual from 'deep-equal'
+import { defaultAdvancedFilters } from '../../app/SavedSetup'
 
 export default class Filters extends React.Component {
 
@@ -28,7 +29,9 @@ export default class Filters extends React.Component {
 
         }
         Object.assign(this.state, this.props.advancedFilters)
-        this.defaultAdvancedFilters = this.props.advancedFilters
+        // compare against the real defaults, not the initial props: those may be
+        // a restored setup that already has filters applied
+        this.defaultAdvancedFilters = defaultAdvancedFilters()
     }
 
     toggleRated() {

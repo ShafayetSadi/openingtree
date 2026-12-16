@@ -29,6 +29,7 @@ import cookieManager from '../app/CookieManager'
 import { handleDarkMode } from '../pres/DarkMode';
 import UserProfile, { USER_PROFILE_NEW_USER } from '../app/UserProfile'
 import {initializeAnalytics} from '../app/Analytics'
+import { loadSavedSetup } from '../app/SavedSetup'
 
 import Navigator from './Navigator'
 import GlobalHeader from './GlobalHeader'
@@ -41,7 +42,8 @@ export default class MainContainer extends React.Component {
     super(props)
   
     let urlVariant = new URLSearchParams(window.location.search).get("variant")
-    let selectedVariant = urlVariant || Constants.VARIANT_STANDARD
+    let savedSetup = loadSavedSetup()
+    let selectedVariant = urlVariant || (savedSetup && savedSetup.variant) || Constants.VARIANT_STANDARD
     this.chess = chessLogic(selectedVariant)
     addStateManagement(this)
     this.state = {

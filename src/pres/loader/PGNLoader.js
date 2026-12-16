@@ -10,12 +10,16 @@ import Variants from './Variants'
 import request from 'request'
 import * as SitePolicy from '../../app/SitePolicy'
 import cookieManager from '../../app/CookieManager'
+import { Checkbox, FormControlLabel } from '@material-ui/core'
+import { defaultAdvancedFilters, loadSavedSetup, saveSetup,
+    isRememberSetupEnabled, setRememberSetupEnabled } from '../../app/SavedSetup'
 
 export default class PGNLoader extends React.Component {
 
     constructor(props) {
         super(props)
         let selectedSite = new URLSearchParams(window.location.search).get("source")
+        let savedSetup = this.getRestorableSetup(selectedSite)
 
         this.state = {
             playerName: '',
@@ -30,24 +34,66 @@ export default class PGNLoader extends React.Component {
             selectedNotableEvent:{},
             selectedNotablePlayer:{},
             lichessLoginState: Constants.LICHESS_NOT_LOGGED_IN,
-            lichessLoginName: null
+            lichessLoginName: null,
+            rememberSetup: isRememberSetupEnabled(),
+            ...defaultAdvancedFilters()
         }
-        if(selectedSite === Constants.SITE_LICHESS) {
+        if(savedSetup) {
+            Object.assign(this.state, savedSetup.advancedFilters, {
+                site: savedSetup.site,
+                playerName: savedSetup.playerName,
+                playerColor: savedSetup.playerColor,
+                // every step is already filled in, so collapse the panels
+                // and leave "Analyze games" one click away
+                expandedPanel: ''
+            })
+        }
+        if(this.state.site === Constants.SITE_LICHESS) {
             this.fetchLichessLoginStatus()
         }
-        this.state[Constants.FILTER_NAME_DOWNLOAD_LIMIT] = Constants.MAX_DOWNLOAD_LIMIT
-        this.state[Constants.TIME_CONTROL_ULTRA_BULLET] = true
-        this.state[Constants.TIME_CONTROL_BULLET] = true
-        this.state[Constants.TIME_CONTROL_BLITZ] = true
-        this.state[Constants.TIME_CONTROL_RAPID] = true
-        this.state[Constants.TIME_CONTROL_CLASSICAL] = true
-        this.state[Constants.TIME_CONTROL_CORRESPONDENCE] = true
-        this.state[Constants.TIME_CONTROL_DAILY] = true
-        this.state[Constants.FILTER_NAME_RATED] = "all"
-        this.state[Constants.FILTER_NAME_ELO_RANGE] = [0, Constants.MAX_ELO_RATING]
-        this.state[Constants.FILTER_NAME_OPPONENT] = ''
+        this.lastSavedSetup = null
     }
 
+    // A saved setup is restored unless the URL asks for a different source
+    // (for example ?source=lichess when returning from the lichess login page).
+    getRestorableSetup(selectedSite) {
+        let savedSetup = loadSavedSetup()
+        if(!savedSetup) {
+            return null
+        }
+        if(selectedSite && selectedSite !== savedSetup.site) {
+            return null
+        }
+        return savedSetup
+    }
+
+    componentDidUpdate() {
+        this.persistSetup()
+    }
+
+    persistSetup() {
+        if(!this.state.rememberSetup) {
+            return
+        }
+        let saved = saveSetup({
+            site: this.state.site,
+            playerName: this.state.playerName,
+            playerColor: this.state.playerColor,
+            variant: this.props.variant,
+            advancedFilters: this.advancedFilters()
+        }, this.lastSavedSetup)
+        if(saved) {
+            this.lastSavedSetup = saved
+        }
+    }
+
+    rememberSetupChange(event) {
+        let rememberSetup = event.target.checked
+        setRememberSetupEnabled(rememberSetup)
+        this.lastSavedSetup = null
+        this.setState({rememberSetup: rememberSetup})
+        trackEvent(Constants.EVENT_CATEGORY_PGN_LOADER, "RememberSetup", rememberSetup ? "on" : "off")
+    }
 
     advancedFilters() {
         return createSubObjectWithProperties(this.state,
@@ -232,6 +278,11 @@ export default class PGNLoader extends React.Component {
                 site={this.state.site} playerName={this.state.playerName} advancedFilters={this.advancedFilters()}
                 filtersChange={this.filtersChange.bind(this)}
                 selectedNotablePlayer={this.state.selectedNotablePlayer} />
+            <FormControlLabel className="rememberSetup"
+                control={<Checkbox size="small" color="primary"
+                    checked={this.state.rememberSetup}
+                    onChange={this.rememberSetupChange.bind(this)} />}
+                label="Remember my setup on this device" />
             </div>
             <Actions expandedPanel={this.state.expandedPanel} playerColor={this.state.playerColor} files={this.state.files}
                 playerName={this.state.playerName} site={this.state.site} advancedFilters={this.advancedFilters()}

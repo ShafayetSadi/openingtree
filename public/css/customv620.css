@@ -22,6 +22,16 @@
     color:#555555;
 }
 
+.rememberSetup {
+    margin: 4px 0 0 0;
+}
+.rememberSetup .MuiFormControlLabel-label {
+    font-size: 0.875rem;
+}
+body.dark-theme .rememberSetup .MuiCheckbox-root {
+    color: #AAA;
+}
+
 .navItem {
     display: grid;
     justify-content: center;
