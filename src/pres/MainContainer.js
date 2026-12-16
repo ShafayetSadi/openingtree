@@ -164,12 +164,7 @@ export default class MainContainer extends React.Component {
                     toggleFeedback = {this.toggleFeedback(false)}/>
       <Container className="mainContainer">
         <Row>
-          <Col lg={{order:0, size:2}} xs={{order:2}}>
-            <Navigator fen = {this.state.fen} move={this.state.lastMove}
-              onChange ={this.navigateTo.bind(this)}
-              variant = {this.state.variant} />
-          </Col>
-          <Col lg="6">
+          <Col lg="7" className="boardColumn">
             <Chessground key={this.state.resize}
               height={this.chessboardWidth}
               width={this.chessboardWidth}
@@ -184,10 +179,12 @@ export default class MainContainer extends React.Component {
                 visible: true,
                 autoShapes: this.autoShapes(playerMoves, this.state.highlightedMove)
               }}
-              style={{ margin: 'auto' }}
             />
           </Col>
-          <Col lg="4" className="paddingTop">
+          <Col lg="5" className="paddingTop panelColumn">
+            <Navigator fen = {this.state.fen} move={this.state.lastMove}
+              onChange ={this.navigateTo.bind(this)}
+              variant = {this.state.variant} />
             <ControlsContainer fen={this.state.fen}
               resize ={this.state.resize}
               gamesProcessed={this.state.gamesProcessed}

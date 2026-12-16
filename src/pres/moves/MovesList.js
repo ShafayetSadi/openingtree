@@ -3,16 +3,52 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faUser } from '@fortawesome/free-solid-svg-icons'
 import MovesTable from './MovesTable'
 import ResultsTable from './ResultsTable';
+import * as Constants from '../../app/Constants'
+import { trackEvent } from '../../app/Analytics'
 
 export default class MovesList extends React.Component {
 
     render(){
         if(!this.props.playerMoves) {
-            return <div className = "infoMessage" >No moves to show. Please select a source from the 
-                <span className = "navLinkButton" onClick={()=>this.props.switchToUserTab()}> <FontAwesomeIcon icon={faUser} /> User</span> tab and enter the details.</div>
+            if(this.props.isDownloading) {
+                return <div>{this.statusBar()}
+                    <div className="infoMessage">Waiting for the first games…</div></div>
+            }
+            return <div className = "infoMessage" >No games loaded yet. Choose a player in the
+                <span className = "navLinkButton" onClick={()=>this.props.switchToUserTab()}> <FontAwesomeIcon icon={faUser} /> Setup</span> tab, then click Analyze games.</div>
         }
-        return <div>{(this.props.gameResults && this.props.gameResults.length>0)?this.resultsTable():null}
+        return <div>{this.statusBar()}
+                {(this.props.gameResults && this.props.gameResults.length>0)?this.resultsTable():null}
                 {this.movesTable()}</div>
+    }
+
+    // One line saying what the table is built from, so the context is not
+    // hidden away in the Setup tab.
+    statusBar() {
+        let { gamesProcessed, isDownloading, settings } = this.props
+        let count = `${gamesProcessed} ${gamesProcessed === 1 ? 'game' : 'games'}`
+        let color = settings.playerColor === Constants.PLAYER_COLOR_WHITE ? 'White'
+            : settings.playerColor === Constants.PLAYER_COLOR_BLACK ? 'Black' : null
+        let source = settings.playerName
+            ? <span> by <b>{settings.playerName}</b>{color ? <span> as {color}</span> : null}</span>
+            : null
+        return <div className="movesStatus" role="status">
+            <span className="movesStatusText">
+                {isDownloading ? <span className="loadingDot" aria-hidden="true" /> : null}
+                {isDownloading ? 'Loading ' : ''}{count}{source}
+            </span>
+            <span className="movesStatusActions">
+                {isDownloading
+                    ? <button type="button" className="textButton" onClick={this.stopLoading.bind(this)}>Stop</button>
+                    : null}
+                <button type="button" className="textButton" onClick={() => this.props.switchToUserTab()}>Change setup</button>
+            </span>
+        </div>
+    }
+
+    stopLoading() {
+        this.props.setDownloading(false)
+        trackEvent(Constants.EVENT_CATEGORY_MAIN_ACTION, "StopDownloading", "movesTab")
     }
 
     movesTable() {

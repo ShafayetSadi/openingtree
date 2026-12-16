@@ -21,11 +21,11 @@ Feature: Opening Tree Entry
     And it is equal to "<expected>"
     Examples:
       | index | expected     |
-      | 1     | User         |
+      | 1     | Setup        |
       | 2     | Moves        |
-      | 3     | Opening book |
+      | 3     | Book         |
       | 4     | Report       |
-      | 5     | Controls     |
+      | 5     | Settings     |
 
   @select-source
   Scenario Outline: Select source <source>
@@ -99,9 +99,12 @@ Feature: Opening Tree Entry
     And click it
     And wait 2000 milliseconds
     And screenshot
-    And get element from text "stop"
+    # Analyze switches to the Moves tab, which has its own Stop button
+    And get element from text "Stop"
     And click it
     And wait 7000 milliseconds
+    And get tab 1
+    And click it
     And get element containing text "<color> games"
     And get text from it
     And set "numGames" to "${lastRun.replace(/[^\d]+/g,'')}"

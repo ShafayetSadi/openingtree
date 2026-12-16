@@ -114,7 +114,7 @@ export default class ControlsContainer extends React.Component {
             className={classnames({ active: this.state.activeTab === 'user' })}
             onClick={() => { this.toggle('user'); }}
           >
-            <FontAwesomeIcon icon={faUser} /> {this.state.activeTab === 'user'?"User":""}
+            <FontAwesomeIcon icon={faUser} /> <span className="tabLabel">Setup</span>
           </NavLink>
         </NavItem>
         <NavItem>
@@ -122,7 +122,7 @@ export default class ControlsContainer extends React.Component {
             className={classnames({ active: this.state.activeTab === 'moves' })}
             onClick={() => { this.toggle('moves'); }}
           >
-            <FontAwesomeIcon icon={faList} /> {this.state.activeTab === 'moves'?"Moves":""}
+            <FontAwesomeIcon icon={faList} /> <span className="tabLabel">Moves</span>
           </NavLink>
         </NavItem>
         <NavItem>
@@ -130,7 +130,7 @@ export default class ControlsContainer extends React.Component {
             className={classnames({ active: this.state.activeTab === 'book' })}
             onClick={() => { this.toggle('book'); }}
           >
-            <FontAwesomeIcon icon={faBook} /> {this.state.activeTab === 'book'?"Opening book":""}
+            <FontAwesomeIcon icon={faBook} /> <span className="tabLabel">Book</span>
           </NavLink>
         </NavItem>
         <NavItem>
@@ -138,7 +138,7 @@ export default class ControlsContainer extends React.Component {
             className={classnames({ active: this.state.activeTab === 'report' })}
             onClick={() => { this.toggle('report'); }}
           >
-            <FontAwesomeIcon icon={faChartBar} /> {this.state.activeTab === 'report'?"Report":""}
+            <FontAwesomeIcon icon={faChartBar} /> <span className="tabLabel">Report</span>
           </NavLink>
         </NavItem>
         <NavItem>
@@ -146,7 +146,7 @@ export default class ControlsContainer extends React.Component {
             className={classnames({ active: this.state.activeTab === 'settings' })}
             onClick={() => { this.toggle('settings'); }}
           >
-            <FontAwesomeIcon icon={faCog} /> {this.state.activeTab === 'settings'?"Controls":""}
+            <FontAwesomeIcon icon={faCog} /> <span className="tabLabel">Settings</span>
           </NavLink>
         </NavItem>
       </Nav>
@@ -184,6 +184,9 @@ export default class ControlsContainer extends React.Component {
               highlightMove={this.state.highlightPlayerMove}
               variant={this.props.variant}
               highlightArrow={this.props.highlightArrow}
+              gamesProcessed={this.props.gamesProcessed}
+              isDownloading={this.props.isDownloading}
+              setDownloading={this.props.setDownloading}
             />
         </TabPane>
         <TabPane tabId="book">

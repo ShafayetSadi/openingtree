@@ -159,6 +159,8 @@ export default class Actions extends React.Component {
         this.props.onChange("playerColor", this.props.playerColor)
         this.readPgn(false)
         this.props.setDownloading(true)
+        // show the moves table right away; it fills in while games load
+        this.props.switchToMovesTab()
         trackEvent(Constants.EVENT_CATEGORY_MAIN_ACTION, "Load", this.props.site, this.props.playerColor === Constants.PLAYER_COLOR_WHITE ? 1 : 0)
     }
     stopDownloading() {
@@ -226,7 +228,7 @@ export default class Actions extends React.Component {
                         {!this.props.playerColor?"Games":this.props.playerColor === Constants.PLAYER_COLOR_WHITE?"White games":"Black games"}{` loaded: ${this.props.gamesProcessed} `}{this.props.isDownloading ? <span className="stopDownloading">[<span className="linkStyle" onClick={this.stopDownloadingAction.bind(this)}><img alt="loading spinner" src="./spinner.gif" height="15" />stop</span>]</span> : ""}
                     </div>
                     <div onClick={() => this.props.switchToMovesTab()} className="navLinkButton pgnloadersection">
-                        <FontAwesomeIcon icon={faList} /> View Moves&gt;&gt;
+                        <FontAwesomeIcon icon={faList} /> View moves
                 </div>
                 </div>
                 : ""

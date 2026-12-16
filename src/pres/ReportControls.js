@@ -40,8 +40,8 @@ export default class ReportControls extends React.Component {
     render() {
         let moveDetails = this.props.moveDetails
         if(!moveDetails.hasData) {
-            return <div>{this.getFenField()}<div className = "infoMessage" >No data to show. Please enter a lichess or chess.com user name in the
-                <span className = "navLinkButton" onClick={()=>this.props.switchToUserTab()}> <FontAwesomeIcon icon={faUser} /> User</span> tab and click "Load"</div>
+            return <div>{this.getFenField()}<div className = "infoMessage" >No games loaded yet. Choose a player in the
+                <span className = "navLinkButton" onClick={()=>this.props.switchToUserTab()}> <FontAwesomeIcon icon={faUser} /> Setup</span> tab, then click Analyze games.</div>
                 </div>
         }
         let performanceDetails = {}

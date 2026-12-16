@@ -1,7 +1,6 @@
 import React from 'react'
 import ChessEcoCodes from 'chess-eco-codes'
 import OpeningManager from '../app/OpeningManager'
-import {Container, Row, Col, Button} from 'reactstrap'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faStepForward, faStepBackward } from '@fortawesome/free-solid-svg-icons'
 import * as Constants from '../app/Constants'
@@ -18,6 +17,12 @@ export default class Navigator extends React.Component {
         window.addEventListener("keydown",this.keyHandler.bind(this))
     }
     keyHandler(e){
+        let target = e.target
+        if (target && (target.isContentEditable ||
+            ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) {
+            // arrow keys move the text cursor while typing, not the board
+            return
+        }
         switch(e.keyCode) {
             case 37:
                 this.previous(e, "keyboard");
@@ -93,45 +98,48 @@ export default class Navigator extends React.Component {
             this.opening = opening.name
             this.openingCode = opening.code
         }
-        if(!this.openingManager.pgnListSoFar()) {
-            return <div></div>
+        let moves = this.openingManager.pgnListSoFar() || []
+        let atStart = this.openingManager.currentIndex === 0
+        let atEnd = this.openingManager.currentIndex >= this.openingManager.plys.length - 1
+        if (atStart) {
+            // the eco lookup keeps the last match; reset it at the starting position
+            this.opening = null
+            this.openingCode = null
         }
-        return <Container id="navigator">
-            <Row>
-                <Col lg="6" className="navSection">
-                    <Button color="" onClick= {this.previous.bind(this)}>
-                        <FontAwesomeIcon icon={faStepBackward} />&nbsp;
-                        <span>prev</span>
-                    </Button>
-                </Col>
-                <Col lg="6" className="navSection">
-                    <Button color="" onClick = {this.next.bind(this)}>
-                        <span>next</span>&nbsp;
-                        <FontAwesomeIcon icon={faStepForward} /> 
-                    </Button>
-                </Col>
-            </Row>
-            <Row className="greyText">{this.openingCode}: {this.opening}</Row>
-            {
-                this.openingManager.pgnListSoFar().map((move, index)=>
-                    <Row key={`${move.moveNumber}`} className="navCol">
-                        <Col sm="2" className = "navItem navMoveNumber">
-                            {`${move.moveNumber}.`}
-                        </Col>
-                        <Col sm="5"
-                            className = {`navItem navMove border ${this.openingManager.currentIndex-1 === index*2 ? 'selectedMove':''}`}
-                            onClick={this.moveTo(index*2).bind(this)}>
-                            {`${move.whitePly}`}
-                        </Col>
-                        <Col sm="5"
-                            className = {`navItem navMove border ${this.openingManager.currentIndex-1 === index*2+1 ? 'selectedMove':''}`}
-                            onClick={
-                                this.moveTo(index*2+1).bind(this)}>
-                            {`${move.blackPly}`}
-                        </Col>
-                    </Row>)
-            }
-        </Container>
+        return <div id="navigator" className="lineBar">
+            <div className="lineHeader">
+                <div className="openingName">
+                    {this.openingCode ? <span className="ecoCode">{this.openingCode}</span> : null}
+                    <span>{this.opening || "Starting position"}</span>
+                </div>
+                <div className="lineButtons">
+                    <button type="button" className="lineButton" onClick={this.previous.bind(this)}
+                        disabled={atStart} title="Previous move (left arrow)" aria-label="Previous move">
+                        <FontAwesomeIcon icon={faStepBackward} />
+                    </button>
+                    <button type="button" className="lineButton" onClick={this.next.bind(this)}
+                        disabled={atEnd} title="Next move (right arrow)" aria-label="Next move">
+                        <FontAwesomeIcon icon={faStepForward} />
+                    </button>
+                </div>
+            </div>
+            {moves.length === 0 ? null :
+            <ol className="lineMoves">
+                {moves.map((move, index) =>
+                    <li key={`${move.moveNumber}`}>
+                        <span className="lineMoveNumber">{move.moveNumber}.</span>
+                        {this.plyButton(move.whitePly, index*2)}
+                        {move.blackPly ? this.plyButton(move.blackPly, index*2+1) : null}
+                    </li>)}
+            </ol>}
+        </div>
+    }
+
+    plyButton(san, plyIndex) {
+        let isCurrent = this.openingManager.currentIndex-1 === plyIndex
+        return <button type="button" onClick={this.moveTo(plyIndex).bind(this)}
+            className={`linePly${isCurrent ? ' currentPly' : ''}`}
+            aria-current={isCurrent ? 'step' : undefined}>{san}</button>
     }
 
     // TODO: Put scroll handler behind setting

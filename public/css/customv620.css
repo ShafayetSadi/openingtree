@@ -32,27 +32,6 @@ body.dark-theme .rememberSetup .MuiCheckbox-root {
     color: #AAA;
 }
 
-.navItem {
-    display: grid;
-    justify-content: center;
-    align-items: center;
-}
-
-.navItem.border {
-    border-color: #f1f1f1 !important;
-}
-.navMoveNumber {
-    background-color: #EEEEEE;
-}
-
-.navMove:hover {
-    background-color: #dcdcdc;
-    cursor: pointer;
-}
-
-.navSection {
-    padding:0px;
-}
 .navCol {
     padding-left:0px;
     padding-right:0px;
@@ -60,10 +39,6 @@ body.dark-theme .rememberSetup .MuiCheckbox-root {
 
 .borderRadius {
     border-radius:0.25rem;
-}
-
-.selectedMove {
-    background-color:rgba(173, 216, 230,0.4);
 }
 
 .moveRow.bgColor:hover  {
@@ -148,10 +123,6 @@ body.dark-theme .rememberSetup .MuiCheckbox-root {
 .acknowledgement{
     line-height: 0.80;
 }
-.greyText {
-    color:grey;
-}
-
 .smallText {
     font-size:0.75rem;
 }
@@ -363,6 +334,186 @@ coord {
     float:right
 }
 
+/* Layout: board on the left, everything else in one panel on the right */
+
+.boardColumn > div {
+    margin: 0 auto;
+}
+@media screen and (min-width: 992px) {
+    /* keep the board next to the panel instead of floating in its column */
+    .boardColumn > div {
+        margin-right: 0;
+    }
+}
+
+/* Opening line bar: opening name, move history and prev/next */
+
+.lineBar {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border: 1px solid #e2e2e2;
+    border-radius: 6px;
+    background-color: #fafafa;
+}
+.lineHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.openingName {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.3;
+    min-width: 0;
+}
+.ecoCode {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background-color: #e8e8e8;
+    color: #555;
+    font-size: 0.8rem;
+    font-weight: 600;
+    vertical-align: 1px;
+}
+.lineButtons {
+    display: flex;
+    flex-shrink: 0;
+    gap: 4px;
+}
+.lineButton {
+    width: 36px;
+    height: 32px;
+    border: 1px solid #d6d6d6;
+    border-radius: 4px;
+    background-color: #fff;
+    color: #333;
+    cursor: pointer;
+}
+.lineButton:hover:not(:disabled) {
+    background-color: #ececec;
+}
+.lineButton:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+.lineMoves {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    margin: 8px 0 0 0;
+    padding: 0;
+    list-style: none;
+    max-height: 5.5rem;
+    overflow-y: auto;
+}
+.lineMoveNumber {
+    margin-right: 2px;
+    color: #888;
+}
+.linePly {
+    padding: 0 4px;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+.linePly:hover {
+    background-color: #e6e6e6;
+}
+.linePly.currentPly {
+    background-color: rgba(63, 81, 181, 0.15);
+    font-weight: 600;
+}
+
+/* Tabs: labels are always visible */
+
+.panelColumn .nav-tabs .nav-link {
+    padding: 0.5rem 0.75rem;
+    white-space: nowrap;
+}
+.panelColumn .nav-tabs .tabLabel {
+    margin-left: 4px;
+}
+@media screen and (max-width: 575px) {
+    /* phone: icon above a small label so all five tabs fit on one row */
+    .panelColumn .nav-tabs {
+        flex-wrap: nowrap;
+    }
+    .panelColumn .nav-tabs .nav-item {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+    .panelColumn .nav-tabs .nav-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 0.4rem 0.25rem;
+        font-size: 0.75rem;
+    }
+    .panelColumn .nav-tabs .tabLabel {
+        margin-left: 0;
+    }
+}
+
+/* Moves tab status line */
+
+.movesStatus {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(224, 224, 224, 1);
+    color: #555;
+    font-size: 0.9rem;
+}
+.movesStatusActions {
+    display: flex;
+    gap: 12px;
+}
+.textButton {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #007bff;
+    cursor: pointer;
+}
+.textButton:hover {
+    text-decoration: underline;
+}
+.loadingDot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background-color: #3f51b5;
+    animation: loadingPulse 1.2s ease-in-out infinite;
+}
+@keyframes loadingPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .loadingDot {
+        animation: none;
+    }
+}
+
+.lineButton:focus-visible,
+.linePly:focus-visible,
+.textButton:focus-visible,
+.panelColumn .nav-tabs .nav-link:focus-visible {
+    outline: 2px solid #3f51b5;
+    outline-offset: 2px;
+}
+
 /* Dark theme styles */
 
 body.dark-theme {
@@ -394,10 +545,6 @@ body.dark-theme .mainButton {
     background-color: #777;
 }
 
-body.dark-theme .navItem.border {
-    border-color: #999 !important;
-}
-
 body.dark-theme .MuiSwitch-thumb {
     background-color: white;
 }
@@ -422,7 +569,6 @@ body.dark-theme .nav-item .nav-link,
 body.dark-theme .infoMessage,
 body.dark-theme .infoMessage .navLinkButton,
 body.dark-theme #navigator,
-body.dark-theme #navigator .greyText,
 body.dark-theme tr.moveRow td,
 body.dark-theme th,
 body.dark-theme textarea,
@@ -471,13 +617,8 @@ body.dark-theme .MuiSlider-root {
     color: #66E1FF;
 }
 
-body.dark-theme .nav-link:hover,
-body.dark-theme #navigator .navMove:hover {
+body.dark-theme .nav-link:hover {
     color: #999;
-}
-
-body.dark-theme .navMoveNumber {
-    background-color: #777777;
 }
 
 body.dark-theme .cg-wrap {
@@ -498,4 +639,48 @@ body.dark-theme input.select-search-box__search::placeholder{
 
 body.dark-theme span.MuiChip-label{
     color:#DDD
+}
+
+body.dark-theme .lineBar {
+    border-color: #555;
+    background-color: #3b3b3b;
+    color: #DDD;
+}
+body.dark-theme .ecoCode {
+    background-color: #555;
+    color: #DDD;
+}
+body.dark-theme .lineButton {
+    border-color: #666;
+    background-color: #4a4a4a;
+}
+body.dark-theme .lineButton:hover:not(:disabled),
+body.dark-theme .linePly:hover {
+    background-color: #555;
+}
+body.dark-theme .lineMoveNumber {
+    color: #999;
+}
+body.dark-theme .linePly.currentPly {
+    background-color: rgba(102, 225, 255, 0.2);
+}
+body.dark-theme .movesStatus {
+    border-bottom-color: #555;
+    color: #DDD;
+}
+body.dark-theme .textButton,
+body.dark-theme button.textButton span {
+    color: #66E1FF;
+}
+body.dark-theme button.textButton:hover {
+    background: none;
+}
+body.dark-theme .loadingDot {
+    background-color: #66E1FF;
+}
+body.dark-theme .lineButton:focus-visible,
+body.dark-theme .linePly:focus-visible,
+body.dark-theme .textButton:focus-visible,
+body.dark-theme .panelColumn .nav-tabs .nav-link:focus-visible {
+    outline-color: #66E1FF;
 }
