@@ -429,34 +429,36 @@ coord {
     font-weight: 600;
 }
 
-/* Tabs: labels are always visible */
+/* Tabs: icon above a short label, equal widths, always one row */
 
+.panelColumn .nav-tabs {
+    flex-wrap: nowrap;
+}
+.panelColumn .nav-tabs .nav-item {
+    flex: 1 1 0;
+    min-width: 0;
+}
 .panelColumn .nav-tabs .nav-link {
-    padding: 0.5rem 0.75rem;
-    white-space: nowrap;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 0.45rem 0.25rem;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    text-align: center;
+}
+.panelColumn .nav-tabs .nav-link svg {
+    font-size: 1rem;
 }
 .panelColumn .nav-tabs .tabLabel {
-    margin-left: 4px;
+    /* narrow panels: "Weak spots" wraps onto two lines rather than being cut */
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
-@media screen and (max-width: 575px) {
-    /* phone: icon above a small label so all five tabs fit on one row */
-    .panelColumn .nav-tabs {
-        flex-wrap: nowrap;
-    }
-    .panelColumn .nav-tabs .nav-item {
-        flex: 1 1 0;
-        min-width: 0;
-    }
+@media screen and (max-width: 400px) {
     .panelColumn .nav-tabs .nav-link {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 2px;
-        padding: 0.4rem 0.25rem;
-        font-size: 0.75rem;
-    }
-    .panelColumn .nav-tabs .tabLabel {
-        margin-left: 0;
+        font-size: 0.7rem;
     }
 }
 
@@ -521,6 +523,101 @@ coord {
 .panelColumn .nav-tabs .nav-link:focus-visible {
     outline: 2px solid #3f51b5;
     outline-offset: 2px;
+}
+
+/* Weak spots tab */
+
+.weakSpotsHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(224, 224, 224, 1);
+}
+.weakSpotsIntro {
+    flex: 1 1 240px;
+    margin: 0;
+    color: #555;
+    font-size: 0.9rem;
+}
+.weakSpotsMin {
+    margin: 0;
+    color: #555;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+.weakSpotsMin select {
+    padding: 1px 4px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #fff;
+    color: inherit;
+}
+.weakSpotList {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.weakSpot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 10px 16px;
+    border: 0;
+    border-bottom: 1px solid rgba(224, 224, 224, 1);
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.weakSpot:hover {
+    background-color: #f2f2f2;
+}
+.weakSpotMain {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.weakSpotLine {
+    font-weight: 600;
+}
+.weakSpotMeta {
+    color: #888;
+    font-size: 0.8rem;
+}
+.weakSpotStats {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+    gap: 4px;
+}
+.weakSpotScore {
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+.weakSpotScore b {
+    color: #c0392b;
+    font-size: 1rem;
+}
+.wdlBar {
+    display: flex;
+    width: 96px;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background-color: #e0e0e0;
+}
+.wdlWin { background-color: #5b9a6b; }
+.wdlDraw { background-color: #a6a6a6; }
+.wdlLoss { background-color: #d0675b; }
+.weakSpot:focus-visible {
+    outline: 2px solid #3f51b5;
+    outline-offset: -2px;
 }
 
 /* Dark theme styles */
@@ -694,5 +791,36 @@ body.dark-theme .lineButton:focus-visible,
 body.dark-theme .linePly:focus-visible,
 body.dark-theme .textButton:focus-visible,
 body.dark-theme .panelColumn .nav-tabs .nav-link:focus-visible {
+    outline-color: #66E1FF;
+}
+
+body.dark-theme .weakSpotsHeader,
+body.dark-theme .weakSpot {
+    border-bottom-color: #555;
+}
+body.dark-theme .weakSpotsIntro,
+body.dark-theme .weakSpotsMin,
+body.dark-theme .weakSpot,
+body.dark-theme button.weakSpot span {
+    color: #DDD;
+}
+body.dark-theme .weakSpotsMin select {
+    border-color: #666;
+    background-color: #4a4a4a;
+    color: #DDD;
+}
+body.dark-theme button.weakSpot:hover {
+    background-color: #444;
+}
+body.dark-theme button.weakSpot .weakSpotMeta {
+    color: #AAA;
+}
+body.dark-theme button.weakSpot .weakSpotScore b {
+    color: #FF8A7A;
+}
+body.dark-theme .wdlBar {
+    background-color: #555;
+}
+body.dark-theme .weakSpot:focus-visible {
     outline-color: #66E1FF;
 }

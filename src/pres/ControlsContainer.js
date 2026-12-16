@@ -16,9 +16,10 @@ import {
 } from 'reactstrap';
 import classnames from 'classnames';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faUser, faList, faCog, faChartBar, faBook } from '@fortawesome/free-solid-svg-icons'
+import { faUser, faList, faCog, faChartBar, faBook, faCrosshairs } from '@fortawesome/free-solid-svg-icons'
 import MovesList from './moves/MovesList'
 import BookMoves from './moves/BookMoves'
+import WeakSpots from './moves/WeakSpots'
 import {trackEvent} from '../app/Analytics'
 import * as Constants from '../app/Constants'
 import ReportControls from './ReportControls'
@@ -66,6 +67,12 @@ export default class ControlsContainer extends React.Component {
     }
     switchToUserTab() {
       this.toggle('user')
+    }
+    // show a weak spot on the board, with the moves played there
+    showWeakSpot(sans) {
+      this.props.playLine(sans)
+      this.switchToMovesTab()
+      trackEvent(Constants.EVENT_CATEGORY_MOVES_LIST, "WeakSpotClicked", null, sans.length)
     }
     switchToMovesTab(highlightMove) {
       this.toggle('moves')
@@ -125,6 +132,14 @@ export default class ControlsContainer extends React.Component {
             onClick={() => { this.toggle('moves'); }}
           >
             <FontAwesomeIcon icon={faList} /> <span className="tabLabel">Moves</span>
+          </NavLink>
+        </NavItem>
+        <NavItem>
+          <NavLink
+            className={classnames({ active: this.state.activeTab === 'weak' })}
+            onClick={() => { this.toggle('weak'); }}
+          >
+            <FontAwesomeIcon icon={faCrosshairs} /> <span className="tabLabel">Weak spots</span>
           </NavLink>
         </NavItem>
         <NavItem>
@@ -196,6 +211,18 @@ export default class ControlsContainer extends React.Component {
               cacheInfo={this.state.cacheInfo}
               checkForNewGames={() => this.pgnLoaderRef.current &&
                 this.pgnLoaderRef.current.checkForNewGames(this.state.cacheInfo)}
+            />
+        </TabPane>
+        <TabPane tabId="weak">
+            <WeakSpots
+              openingGraph={this.props.openingGraph}
+              settings={this.props.settings}
+              variant={this.props.variant}
+              gamesProcessed={this.props.gamesProcessed}
+              isDownloading={this.props.isDownloading}
+              isOpen={this.state.activeTab === 'weak'}
+              switchToUserTab={this.switchToUserTab.bind(this)}
+              onSelect={this.showWeakSpot.bind(this)}
             />
         </TabPane>
         <TabPane tabId="book">

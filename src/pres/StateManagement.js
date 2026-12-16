@@ -67,6 +67,13 @@ function onMoveAction(sanOrOrig, dest) {
     trackEvent(Constants.EVENT_CATEGORY_CHESSBOARD, "Move")
 }
 
+// Plays a line from the starting position one move at a time, so the move
+// history above the board records every move.
+function playLine(sans) {
+    this.reset()
+    sans.forEach((san) => setTimeout(() => this.onMove(san), 0))
+}
+
 function navigateTo(fen, previousMove){
     this.chess = chessLogic(this.state.variant, fen)
     this.setState({fen:fen, lastMove:previousMove})
@@ -397,6 +404,7 @@ function addStateManagement(obj){
     obj.reset = reset
     obj.clear = clear
     obj.navigateTo = navigateTo
+    obj.playLine = playLine
     obj.playerColor = playerColor
     obj.fillArray = fillArray
     obj.brushes = brushes

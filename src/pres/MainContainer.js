@@ -211,6 +211,7 @@ export default class MainContainer extends React.Component {
               variantChange={this.variantChange.bind(this)}
               forceFetchBookMoves={this.forceFetchBookMoves.bind(this)}
               highlightArrow={this.highlightArrow.bind(this)}
+              playLine={this.playLine.bind(this)}
               oauthManager={this.oauth}
             />
           </Col>
