@@ -161,12 +161,22 @@ export default class Actions extends React.Component {
         // set the player name and color in the global state
         this.props.onChange("playerName", this.props.playerName)
         this.props.onChange("playerColor", this.props.playerColor)
+        this.showBoardFromPlayerSide()
         this.readPgn(false)
         this.props.setDownloading(true)
         // show the moves table right away; it fills in while games load
         this.props.switchToMovesTab()
         trackEvent(Constants.EVENT_CATEGORY_MAIN_ACTION, "Load", this.props.site, this.props.playerColor === Constants.PLAYER_COLOR_WHITE ? 1 : 0)
     }
+    // Turn the board so the analyzed player's pieces are at the bottom.
+    // Sources without a color (e.g. notable events) leave it as it is.
+    showBoardFromPlayerSide() {
+        if(this.props.playerColor === Constants.PLAYER_COLOR_WHITE ||
+            this.props.playerColor === Constants.PLAYER_COLOR_BLACK) {
+            this.props.onChange(Constants.SETTING_NAME_ORIENTATION, this.props.playerColor)
+        }
+    }
+
     // Adds games played since fromDate to the games already loaded.
     update(fromDate) {
         if(this.props.onLoadStart) {
@@ -175,6 +185,7 @@ export default class Actions extends React.Component {
         this.setState({ isGamesSubsectionOpen: true, loadedSite:this.props.site })
         this.props.onChange("playerName", this.props.playerName)
         this.props.onChange("playerColor", this.props.playerColor)
+        this.showBoardFromPlayerSide()
         this.readPgn(false, {...this.props.advancedFilters, [Constants.FILTER_NAME_FROM_DATE]: fromDate})
         this.props.setDownloading(true)
         this.props.switchToMovesTab()

@@ -56,7 +56,11 @@ export default class MovesTable extends React.Component {
             } else {
                 this.setState({openPerformanceIndex: moveIndex})
             }
-            e.stopPropagation()
+            // reactstrap calls the popover's toggle without an event when the
+            // mouse passes over the popover while it is fading out
+            if(e) {
+                e.stopPropagation()
+            }
         }
     }
     
