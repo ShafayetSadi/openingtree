@@ -155,7 +155,9 @@ export default class ControlsContainer extends React.Component {
       <TabContent activeTab={this.state.activeTab}>
         <TabPane tabId="user">
             <PGNLoader ref={this.pgnLoaderRef}
-              onCacheInfo={(cacheInfo) => this.setState({cacheInfo})}
+              onCacheInfo={(cacheInfo) => this.setState((state) => ({
+                cacheInfo: typeof cacheInfo === 'function' ? cacheInfo(state.cacheInfo) : cacheInfo
+              }))}
               downloadStoppedByUser={this.props.downloadStoppedByUser}
               switchToMovesTab={this.switchToMovesTab.bind(this)}
               clear = {this.props.clear}

@@ -88,32 +88,72 @@ export default class PGNLoader extends React.Component {
             if(!record || this.activeLoad || this.props.isDownloading || this.props.gamesProcessed > 0) {
                 return
             }
-            this.props.openingGraph.setEntries(record.nodes, record.pgnStats, record.playerColor)
-            this.props.importCallback({
-                settings: {
-                    ...this.props.settings,
-                    playerName: record.playerName,
-                    playerColor: record.playerColor,
-                    orientation: record.playerColor
-                },
-                gamesProcessed: record.gamesProcessed,
-                openingGraph: this.props.openingGraph,
-                variant: record.variant
-            })
-            this.props.onCacheInfo({key: key, savedAt: record.savedAt, complete: record.complete, fromCache: true})
-            this.props.switchToMovesTab()
+            this.applyCachedRecord(record, key)
             trackEvent(Constants.EVENT_CATEGORY_PGN_LOADER, "RestoredFromCache", record.site)
         })
     }
 
+    // "Analyze games" with games already saved for this exact setup: show them
+    // at once, then fetch only newer games in the background. Resolves to
+    // false when the games have to be downloaded instead.
+    analyzeFromCache() {
+        let actions = this.actionsRef.current
+        let setup = this.currentSetup()
+        if(!actions || !this.state.rememberSetup || !isPersistableSetup(setup)) {
+            return Promise.resolve(false)
+        }
+        let key = treeCacheKey(setup)
+        return loadTree(key).then((record) => {
+            // a load stopped early is missing games: download everything
+            if(!record || !record.complete) {
+                return false
+            }
+            actions.cancelLoads()
+            this.props.setDownloading(false)
+            this.applyCachedRecord(record, key)
+            actions.markLoaded()
+            trackEvent(Constants.EVENT_CATEGORY_MAIN_ACTION, "LoadFromCache", record.site)
+            let fromDate = incrementalFromDate(record, setup.advancedFilters)
+            if(fromDate) {
+                // wait for the restored games to reach the state first
+                setImmediate(() => actions.update(fromDate, true))
+            }
+            return true
+        })
+    }
+
+    applyCachedRecord(record, key) {
+        // a save still waiting belongs to the games being replaced
+        clearTimeout(this.saveTimer)
+        this.pendingSave = null
+        this.finishedLoad = null
+        this.activeLoad = null
+        this.props.openingGraph.setEntries(record.nodes, record.pgnStats, record.playerColor)
+        this.props.importCallback({
+            settings: {
+                ...this.props.settings,
+                playerName: record.playerName,
+                playerColor: record.playerColor,
+                orientation: record.playerColor
+            },
+            gamesProcessed: record.gamesProcessed,
+            openingGraph: this.props.openingGraph,
+            variant: record.variant
+        })
+        this.props.onCacheInfo({key: key, savedAt: record.savedAt, complete: record.complete, fromCache: true})
+        this.props.switchToMovesTab()
+    }
+
     // Called by Actions when games start loading, before anything is cleared.
-    onLoadStart(incremental) {
+    onLoadStart(incremental, quiet) {
         // a new load replaces the games a pending save would have stored
         clearTimeout(this.saveTimer)
         this.pendingSave = null
         this.finishedLoad = null
         let setup = this.currentSetup()
-        if(!incremental) {
+        if(incremental) {
+            this.props.onCacheInfo((info) => info && {...info, updating: true})
+        } else {
             this.props.onCacheInfo(null)
         }
         if(!this.state.rememberSetup || !isPersistableSetup(setup)) {
@@ -124,6 +164,7 @@ export default class PGNLoader extends React.Component {
             key: treeCacheKey(setup),
             setup: setup,
             incremental: incremental,
+            quiet: !!quiet,
             gamesAtStart: incremental ? this.props.gamesProcessed : 0
         }
     }
@@ -132,9 +173,11 @@ export default class PGNLoader extends React.Component {
         let complete = !this.props.downloadStoppedByUser
         if(load.incremental) {
             let added = this.props.gamesProcessed - load.gamesAtStart
-            this.props.showInfo(added > 0
-                ? `Added ${added} new ${added === 1 ? 'game' : 'games'}`
-                : 'No new games found')
+            if(added > 0) {
+                this.props.showInfo(`Added ${added} new ${added === 1 ? 'game' : 'games'}`)
+            } else if(!load.quiet) {
+                this.props.showInfo('No new games found')
+            }
         }
         if(this.props.gamesProcessed <= 0 || !this.state.rememberSetup) {
             return
@@ -434,6 +477,7 @@ export default class PGNLoader extends React.Component {
                 label="Remember my setup and games on this device" />
             </div>
             <Actions ref={this.actionsRef} onLoadStart={this.onLoadStart.bind(this)}
+                analyzeFromCache={this.analyzeFromCache.bind(this)}
                 expandedPanel={this.state.expandedPanel} playerColor={this.state.playerColor} files={this.state.files}
                 playerName={this.state.playerName} site={this.state.site} advancedFilters={this.advancedFilters()}
                 notify={this.props.notify} showError={this.props.showError} onChange={this.props.onChange}

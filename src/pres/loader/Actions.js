@@ -26,6 +26,9 @@ export default class Actions extends React.Component {
         }
         streamsaver.mitm = "download/download-mitm.html"
         this.encoder = new TextEncoder()
+        // bumped for every new analysis; games reported by an older one are
+        // dropped so they cannot leak into a different set of games
+        this.loadGeneration = 0
 
     }
     unload = () => {
@@ -109,6 +112,13 @@ export default class Actions extends React.Component {
             this.fileWriter = fileStream.getWriter()
         }
 
+        let notify = this.props.notify
+        if(!shouldDownloadToFile) {
+            let generation = ++this.loadGeneration
+            notify = (...args) => generation === this.loadGeneration
+                ? this.props.notify(...args)
+                : false // tells the old reader to stop
+        }
         new PGNReader(this.props.variant).then((readerInstance) => {
             this.pgnReader = readerInstance
             this.pgnReader.fetchPGNFromSite(this.props.playerName,
@@ -119,7 +129,7 @@ export default class Actions extends React.Component {
                 this.props.selectedOnlineTournament,
                 shouldDownloadToFile,
                 advancedFilters,
-                proxy(this.props.notify),
+                proxy(notify),
                 proxy(this.props.showError),
                 proxy(this.stopDownloading.bind(this)),
                 this.props.files,
@@ -177,10 +187,38 @@ export default class Actions extends React.Component {
         }
     }
 
+    // "Analyze games": use the games saved for this setup if there are any,
+    // otherwise download them all.
+    analyzeClicked() {
+        let fromCache = this.props.analyzeFromCache
+            ? this.props.analyzeFromCache()
+            : Promise.resolve(false)
+        fromCache.then((usedCache) => {
+            if(!usedCache) {
+                this.load()
+            }
+        })
+    }
+
+    // Stops any analysis in progress and ignores games it still reports,
+    // e.g. before showing saved games for a different setup.
+    cancelLoads() {
+        this.loadGeneration++
+        if(this.pgnReader) {
+            this.pgnReader.stopDownloading()
+        }
+    }
+
+    // Saved games are showing for the current setup.
+    markLoaded() {
+        this.setState({ isGamesSubsectionOpen: true, loadedSite: this.props.site })
+    }
+
     // Adds games played since fromDate to the games already loaded.
-    update(fromDate) {
+    // quiet: only say something if new games were found.
+    update(fromDate, quiet) {
         if(this.props.onLoadStart) {
-            this.props.onLoadStart(true)
+            this.props.onLoadStart(true, !!quiet)
         }
         this.setState({ isGamesSubsectionOpen: true, loadedSite:this.props.site })
         this.props.onChange("playerName", this.props.playerName)
@@ -219,7 +257,7 @@ export default class Actions extends React.Component {
                                         this.props.isDownloading)
         return <div>
         <div className="pgnloadersection"><MaterialUIButton
-            onClick={this.load.bind(this)}
+            onClick={this.analyzeClicked.bind(this)}
             variant="contained"
             color="primary"
             startIcon={<Equalizer />}

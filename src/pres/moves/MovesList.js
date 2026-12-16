@@ -39,11 +39,15 @@ export default class MovesList extends React.Component {
         if(!isDownloading && cacheInfo && !cacheInfo.complete) {
             cacheNote = <span className="movesStatusNote">Loading was stopped early</span>
         }
+        let checkingForNew = isDownloading && cacheInfo && cacheInfo.updating
+        if(checkingForNew) {
+            cacheNote = <span className="movesStatusNote">Checking for new games…</span>
+        }
         return <div className="movesStatus" role="status">
             <span className="movesStatusText">
                 <span>
                     {isDownloading ? <span className="loadingDot" aria-hidden="true" /> : null}
-                    {isDownloading ? 'Loading ' : ''}{count}{source}
+                    {isDownloading && !checkingForNew ? 'Loading ' : ''}{count}{source}
                 </span>
                 {cacheNote}
             </span>
