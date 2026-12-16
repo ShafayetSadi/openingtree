@@ -6,6 +6,7 @@ import OpeningGraph from '../app/OpeningGraph'
 import {fetchBookMoves} from '../app/OpeningBook'
 import CookieManager from '../app/CookieManager'
 import { handleDarkMode } from './DarkMode';
+import { gameKey } from '../app/GameCache'
 
 var maxArrowsDrawn = 0
 
@@ -71,6 +72,15 @@ function navigateTo(fen, previousMove){
     this.setState({fen:fen, lastMove:previousMove})
 }
 function updateProcessedGames(downloadLimit, n, parsedGame) {
+    let key = gameKey(parsedGame.pgnStats)
+    if(key && this.loadedGameKeys.has(key)) {
+        // already in the tree: happens when fetching only games newer than
+        // the cached ones, since the newest cached day is fetched again
+        return (this.state.gamesProcessed < downloadLimit || downloadLimit>=Constants.MAX_DOWNLOAD_LIMIT) && this.state.downloadingGames
+    }
+    if(key) {
+        this.loadedGameKeys.add(key)
+    }
     let totalGamesProcessed = this.state.gamesProcessed+n
     this.state.openingGraph.addPGN(parsedGame.pgnStats, parsedGame.parsedMoves,
             parsedGame.latestFen,parsedGame.playerColor, this.state.variant)
@@ -149,6 +159,7 @@ function reset() {
 }
 
 function clear() {
+    this.loadedGameKeys = new Set()
     this.state.openingGraph.clear()
     this.state.gamesProcessed = 0
     this.reset()
@@ -222,8 +233,10 @@ function toggleFeedback(diagnosticsOpen) {
     }
 }
 
-function setDownloading(val) {
-    this.setState({downloadingGames:val})
+// stoppedByUser marks a load as incomplete, so it is not treated as the
+// full set of games when fetching only newer games later
+function setDownloading(val, stoppedByUser) {
+    this.setState({downloadingGames:val, downloadStoppedByUser: !val && !!stoppedByUser})
 }
 
 function toggleDiagnosticsData() {
@@ -237,6 +250,7 @@ function copyDiagnostics() {
 
 
 function importGameState(importState) {
+    this.loadedGameKeys = new Set(importState.openingGraph.graph.pgnStats.map(gameKey).filter(Boolean))
     let newSettings=importState.settings
     //transfer objects from current settings that do not need serialization
     newSettings.movesSettings=this.state.settings.movesSettings

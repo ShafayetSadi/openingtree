@@ -100,7 +100,7 @@ export default class Actions extends React.Component {
         return true
     }
 
-    readPgn(shouldDownloadToFile) {
+    readPgn(shouldDownloadToFile, advancedFilters = this.props.advancedFilters) {
         if(shouldDownloadToFile) {
             let fileStream =  streamsaver.createWriteStream(
                 SitePolicy.exportFileName(
@@ -118,7 +118,7 @@ export default class Actions extends React.Component {
                 this.props.selectedNotableEvent,
                 this.props.selectedOnlineTournament,
                 shouldDownloadToFile,
-                this.props.advancedFilters,
+                advancedFilters,
                 proxy(this.props.notify),
                 proxy(this.props.showError),
                 proxy(this.stopDownloading.bind(this)),
@@ -147,11 +147,15 @@ export default class Actions extends React.Component {
     }
     componentWillReceiveProps(newProps) {
         if(newProps.gamesProcessed>0) {
-            this.setState({isGamesSubsectionOpen:true})
+            // games can also arrive from the cache, without "Analyze games"
+            this.setState({isGamesSubsectionOpen:true, loadedSite:this.state.loadedSite || newProps.site})
         }
     }
 
     load() {
+        if(this.props.onLoadStart) {
+            this.props.onLoadStart(false)
+        }
         this.props.clear()
         this.setState({ isGamesSubsectionOpen: true, loadedSite:this.props.site })
         // set the player name and color in the global state
@@ -163,11 +167,24 @@ export default class Actions extends React.Component {
         this.props.switchToMovesTab()
         trackEvent(Constants.EVENT_CATEGORY_MAIN_ACTION, "Load", this.props.site, this.props.playerColor === Constants.PLAYER_COLOR_WHITE ? 1 : 0)
     }
+    // Adds games played since fromDate to the games already loaded.
+    update(fromDate) {
+        if(this.props.onLoadStart) {
+            this.props.onLoadStart(true)
+        }
+        this.setState({ isGamesSubsectionOpen: true, loadedSite:this.props.site })
+        this.props.onChange("playerName", this.props.playerName)
+        this.props.onChange("playerColor", this.props.playerColor)
+        this.readPgn(false, {...this.props.advancedFilters, [Constants.FILTER_NAME_FROM_DATE]: fromDate})
+        this.props.setDownloading(true)
+        this.props.switchToMovesTab()
+        trackEvent(Constants.EVENT_CATEGORY_MAIN_ACTION, "CheckForNewGames", this.props.site)
+    }
     stopDownloading() {
         this.props.setDownloading(false)
     }
     stopDownloadingAction() {
-        this.stopDownloading()
+        this.props.setDownloading(false, true)
         trackEvent(Constants.EVENT_CATEGORY_MAIN_ACTION, "StopDownloading", this.props.site)
     }
     openingTreeLoadActions() {

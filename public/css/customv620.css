@@ -473,9 +473,18 @@ coord {
     color: #555;
     font-size: 0.9rem;
 }
+.movesStatusText {
+    display: flex;
+    flex-direction: column;
+}
+.movesStatusNote {
+    color: #888;
+    font-size: 0.8rem;
+}
 .movesStatusActions {
     display: flex;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 4px 12px;
 }
 .textButton {
     padding: 0;
@@ -667,6 +676,9 @@ body.dark-theme .linePly.currentPly {
 body.dark-theme .movesStatus {
     border-bottom-color: #555;
     color: #DDD;
+}
+body.dark-theme .movesStatusNote {
+    color: #AAA;
 }
 body.dark-theme .textButton,
 body.dark-theme button.textButton span {

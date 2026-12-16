@@ -25,21 +25,35 @@ export default class MovesList extends React.Component {
     // One line saying what the table is built from, so the context is not
     // hidden away in the Setup tab.
     statusBar() {
-        let { gamesProcessed, isDownloading, settings } = this.props
+        let { gamesProcessed, isDownloading, settings, cacheInfo } = this.props
         let count = `${gamesProcessed} ${gamesProcessed === 1 ? 'game' : 'games'}`
         let color = settings.playerColor === Constants.PLAYER_COLOR_WHITE ? 'White'
             : settings.playerColor === Constants.PLAYER_COLOR_BLACK ? 'Black' : null
         let source = settings.playerName
             ? <span> by <b>{settings.playerName}</b>{color ? <span> as {color}</span> : null}</span>
             : null
+        let cacheNote = null
+        if(!isDownloading && cacheInfo && cacheInfo.fromCache) {
+            cacheNote = <span className="movesStatusNote">Saved {savedWhen(cacheInfo.savedAt)}</span>
+        }
+        if(!isDownloading && cacheInfo && !cacheInfo.complete) {
+            cacheNote = <span className="movesStatusNote">Loading was stopped early</span>
+        }
         return <div className="movesStatus" role="status">
             <span className="movesStatusText">
-                {isDownloading ? <span className="loadingDot" aria-hidden="true" /> : null}
-                {isDownloading ? 'Loading ' : ''}{count}{source}
+                <span>
+                    {isDownloading ? <span className="loadingDot" aria-hidden="true" /> : null}
+                    {isDownloading ? 'Loading ' : ''}{count}{source}
+                </span>
+                {cacheNote}
             </span>
             <span className="movesStatusActions">
                 {isDownloading
                     ? <button type="button" className="textButton" onClick={this.stopLoading.bind(this)}>Stop</button>
+                    : null}
+                {!isDownloading && cacheInfo
+                    ? <button type="button" className="textButton" onClick={this.checkForNewGames.bind(this)}>
+                        {cacheInfo.complete ? 'Check for new games' : 'Load all games'}</button>
                     : null}
                 <button type="button" className="textButton" onClick={() => this.props.switchToUserTab()}>Change setup</button>
             </span>
@@ -47,8 +61,12 @@ export default class MovesList extends React.Component {
     }
 
     stopLoading() {
-        this.props.setDownloading(false)
+        this.props.setDownloading(false, true)
         trackEvent(Constants.EVENT_CATEGORY_MAIN_ACTION, "StopDownloading", "movesTab")
+    }
+
+    checkForNewGames() {
+        this.props.checkForNewGames()
     }
 
     movesTable() {
@@ -94,4 +112,17 @@ export default class MovesList extends React.Component {
         }
     }
 
+}
+
+function savedWhen(timestamp) {
+    let saved = new Date(timestamp)
+    let now = new Date()
+    if(saved.toDateString() === now.toDateString()) {
+        return `today at ${saved.toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'})}`
+    }
+    let options = {day: 'numeric', month: 'short'}
+    if(saved.getFullYear() !== now.getFullYear()) {
+        options.year = 'numeric'
+    }
+    return `on ${saved.toLocaleDateString(undefined, options)}`
 }

@@ -57,6 +57,12 @@ export default class PGNReader {
         
     }
 
+    // called from the page when it unloads; Actions has always called this,
+    // but it was missing, so the call failed inside the worker
+    stopDownloading() {
+        this.continueProcessingGames = false
+    }
+
     parsePGNTimed(site, pgnArray, index, advancedFilters, playerColor,  playerName, notify, showError, stopDownloading) {
         if(index< pgnArray.length) {
             this.pendingGames--

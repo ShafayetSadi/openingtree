@@ -29,8 +29,10 @@ export default class ControlsContainer extends React.Component {
       super(props)
       this.state = {
           activeTab:'user',
-          activeGame:null
+          activeGame:null,
+          cacheInfo:null // describes the saved copy of the loaded games, if any
       }
+      this.pgnLoaderRef = React.createRef()
       this.toggleModal = ()=>{
         this.setState({activeGame:null})
       }
@@ -152,7 +154,9 @@ export default class ControlsContainer extends React.Component {
       </Nav>
       <TabContent activeTab={this.state.activeTab}>
         <TabPane tabId="user">
-            <PGNLoader
+            <PGNLoader ref={this.pgnLoaderRef}
+              onCacheInfo={(cacheInfo) => this.setState({cacheInfo})}
+              downloadStoppedByUser={this.props.downloadStoppedByUser}
               switchToMovesTab={this.switchToMovesTab.bind(this)}
               clear = {this.props.clear}
               gamesProcessed = {this.props.gamesProcessed}
@@ -187,6 +191,9 @@ export default class ControlsContainer extends React.Component {
               gamesProcessed={this.props.gamesProcessed}
               isDownloading={this.props.isDownloading}
               setDownloading={this.props.setDownloading}
+              cacheInfo={this.state.cacheInfo}
+              checkForNewGames={() => this.pgnLoaderRef.current &&
+                this.pgnLoaderRef.current.checkForNewGames(this.state.cacheInfo)}
             />
         </TabPane>
         <TabPane tabId="book">

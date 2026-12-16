@@ -46,6 +46,7 @@ export default class MainContainer extends React.Component {
     let selectedVariant = urlVariant || (savedSetup && savedSetup.variant) || Constants.VARIANT_STANDARD
     this.chess = chessLogic(selectedVariant)
     addStateManagement(this)
+    this.loadedGameKeys = new Set()
     this.state = {
         resize:0,
         fen: this.chess.fen(),
@@ -61,6 +62,7 @@ export default class MainContainer extends React.Component {
         },
         message:'',
         downloadingGames:false,
+        downloadStoppedByUser:false,
         feedbackOpen:false,
         diagnosticsDataOpen:false,
         variant:selectedVariant,
@@ -202,6 +204,7 @@ export default class MainContainer extends React.Component {
               showInfo={this.showInfo.bind(this)}
               setDownloading={this.setDownloading.bind(this)}
               isDownloading={this.state.downloadingGames}
+              downloadStoppedByUser={this.state.downloadStoppedByUser}
               openingGraph={this.state.openingGraph}
               importCallback={this.importGameState.bind(this)}
               variant={this.state.variant}

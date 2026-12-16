@@ -8,8 +8,10 @@ export default class OpeningGraph {
         this.hasMoves = false
         this.variant = variant
     }
-    setEntries(arrayEntries, pgnStats){
+    setEntries(arrayEntries, pgnStats, playerColor){
         this.graph=new Graph(arrayEntries, pgnStats)
+        // needed to work out opponent ratings for best win / worst loss
+        this.graph.playerColor = playerColor || ''
         this.hasMoves = true
     }
 

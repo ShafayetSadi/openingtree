@@ -11,8 +11,12 @@ import request from 'request'
 import * as SitePolicy from '../../app/SitePolicy'
 import cookieManager from '../../app/CookieManager'
 import { Checkbox, FormControlLabel } from '@material-ui/core'
-import { defaultAdvancedFilters, loadSavedSetup, saveSetup,
+import { defaultAdvancedFilters, loadSavedSetup, saveSetup, isPersistableSetup,
     isRememberSetupEnabled, setRememberSetupEnabled } from '../../app/SavedSetup'
+import { treeCacheKey, buildTreeRecord, saveTree, loadTree, clearTrees,
+    incrementalFromDate } from '../../app/GameCache'
+
+const SAVE_DELAY_MS = 1500
 
 export default class PGNLoader extends React.Component {
 
@@ -52,6 +56,114 @@ export default class PGNLoader extends React.Component {
             this.fetchLichessLoginStatus()
         }
         this.lastSavedSetup = null
+        this.restoredSetup = !!savedSetup
+        this.activeLoad = null
+        this.actionsRef = React.createRef()
+    }
+
+    componentDidMount() {
+        if(this.restoredSetup) {
+            this.restoreCachedTree()
+        }
+    }
+
+    currentSetup() {
+        return {
+            site: this.state.site,
+            playerName: this.state.playerName,
+            playerColor: this.state.playerColor,
+            variant: this.props.variant,
+            advancedFilters: this.advancedFilters()
+        }
+    }
+
+    // Shows the games from the last visit straight away, without downloading.
+    restoreCachedTree() {
+        if(!this.state.rememberSetup) {
+            return
+        }
+        let key = treeCacheKey(this.currentSetup())
+        loadTree(key).then((record) => {
+            // skip if the user already started loading games meanwhile
+            if(!record || this.activeLoad || this.props.isDownloading || this.props.gamesProcessed > 0) {
+                return
+            }
+            this.props.openingGraph.setEntries(record.nodes, record.pgnStats, record.playerColor)
+            this.props.importCallback({
+                settings: {
+                    ...this.props.settings,
+                    playerName: record.playerName,
+                    playerColor: record.playerColor,
+                    orientation: record.playerColor
+                },
+                gamesProcessed: record.gamesProcessed,
+                openingGraph: this.props.openingGraph,
+                variant: record.variant
+            })
+            this.props.onCacheInfo({key: key, savedAt: record.savedAt, complete: record.complete, fromCache: true})
+            this.props.switchToMovesTab()
+            trackEvent(Constants.EVENT_CATEGORY_PGN_LOADER, "RestoredFromCache", record.site)
+        })
+    }
+
+    // Called by Actions when games start loading, before anything is cleared.
+    onLoadStart(incremental) {
+        // a new load replaces the games a pending save would have stored
+        clearTimeout(this.saveTimer)
+        this.pendingSave = null
+        this.finishedLoad = null
+        let setup = this.currentSetup()
+        if(!incremental) {
+            this.props.onCacheInfo(null)
+        }
+        if(!this.state.rememberSetup || !isPersistableSetup(setup)) {
+            this.activeLoad = null
+            return
+        }
+        this.activeLoad = {
+            key: treeCacheKey(setup),
+            setup: setup,
+            incremental: incremental,
+            gamesAtStart: incremental ? this.props.gamesProcessed : 0
+        }
+    }
+
+    saveLoadedTree(load) {
+        let complete = !this.props.downloadStoppedByUser
+        if(load.incremental) {
+            let added = this.props.gamesProcessed - load.gamesAtStart
+            this.props.showInfo(added > 0
+                ? `Added ${added} new ${added === 1 ? 'game' : 'games'}`
+                : 'No new games found')
+        }
+        if(this.props.gamesProcessed <= 0 || !this.state.rememberSetup) {
+            return
+        }
+        let record = buildTreeRecord(load.key, load.setup, this.props.openingGraph,
+            this.props.gamesProcessed, complete)
+        saveTree(record).then(() => {
+            this.props.onCacheInfo({key: load.key, savedAt: record.savedAt, complete: complete, fromCache: false})
+        })
+    }
+
+    // "Check for new games": fetch only games newer than the loaded ones when
+    // that is safe, otherwise load everything again.
+    checkForNewGames(cacheInfo) {
+        let actions = this.actionsRef.current
+        if(!actions || this.props.isDownloading) {
+            return
+        }
+        let setup = this.currentSetup()
+        let sameSetup = cacheInfo && cacheInfo.key === treeCacheKey(setup)
+        let fromDate = sameSetup ? incrementalFromDate({
+            complete: cacheInfo.complete,
+            pgnStats: this.props.openingGraph.graph.pgnStats
+        }, setup.advancedFilters) : null
+        if(fromDate) {
+            actions.update(fromDate)
+        } else {
+            actions.load()
+        }
     }
 
     // A saved setup is restored unless the URL asks for a different source
@@ -67,8 +179,36 @@ export default class PGNLoader extends React.Component {
         return savedSetup
     }
 
-    componentDidUpdate() {
+    componentDidUpdate(prevProps) {
         this.persistSetup()
+        if(prevProps.isDownloading && !this.props.isDownloading && this.activeLoad) {
+            let load = this.activeLoad
+            this.activeLoad = null
+            this.finishedLoad = load
+            // the reader reports "done" just before parsing its last game, and
+            // a stop lets already-parsed games through; let those land first
+            this.scheduleSave(load)
+        } else if(this.finishedLoad && !this.props.isDownloading &&
+            this.props.gamesProcessed > 0 && prevProps.gamesProcessed !== this.props.gamesProcessed) {
+            // games still trickling in after the load ended: keep the saved
+            // copy in step with what is shown
+            // (a save still waiting keeps its own details, e.g. the
+            // "Added N new games" message of an update)
+            this.scheduleSave(this.pendingSave || {...this.finishedLoad, incremental: false})
+        }
+    }
+
+    scheduleSave(load) {
+        clearTimeout(this.saveTimer)
+        this.pendingSave = load
+        this.saveTimer = setTimeout(() => {
+            this.pendingSave = null
+            this.saveLoadedTree(load)
+        }, SAVE_DELAY_MS)
+    }
+
+    componentWillUnmount() {
+        clearTimeout(this.saveTimer)
     }
 
     persistSetup() {
@@ -90,6 +230,14 @@ export default class PGNLoader extends React.Component {
     rememberSetupChange(event) {
         let rememberSetup = event.target.checked
         setRememberSetupEnabled(rememberSetup)
+        if(!rememberSetup) {
+            clearTimeout(this.saveTimer)
+            this.pendingSave = null
+            this.finishedLoad = null
+            clearTrees()
+            this.activeLoad = null
+            this.props.onCacheInfo(null)
+        }
         this.lastSavedSetup = null
         this.setState({rememberSetup: rememberSetup})
         trackEvent(Constants.EVENT_CATEGORY_PGN_LOADER, "RememberSetup", rememberSetup ? "on" : "off")
@@ -146,7 +294,8 @@ export default class PGNLoader extends React.Component {
             site:openingTreeSave.header.site,
             playerName:openingTreeSave.header.settings.playerName,
         })
-        this.props.openingGraph.setEntries(openingTreeSave.arrays[0], openingTreeSave.arrays[1])
+        this.props.openingGraph.setEntries(openingTreeSave.arrays[0], openingTreeSave.arrays[1],
+            openingTreeSave.header.settings.playerColor)
         this.props.importCallback({
             settings:openingTreeSave.header.settings,
             gamesProcessed:openingTreeSave.header.gamesProcessed,
@@ -282,9 +431,10 @@ export default class PGNLoader extends React.Component {
                 control={<Checkbox size="small" color="primary"
                     checked={this.state.rememberSetup}
                     onChange={this.rememberSetupChange.bind(this)} />}
-                label="Remember my setup on this device" />
+                label="Remember my setup and games on this device" />
             </div>
-            <Actions expandedPanel={this.state.expandedPanel} playerColor={this.state.playerColor} files={this.state.files}
+            <Actions ref={this.actionsRef} onLoadStart={this.onLoadStart.bind(this)}
+                expandedPanel={this.state.expandedPanel} playerColor={this.state.playerColor} files={this.state.files}
                 playerName={this.state.playerName} site={this.state.site} advancedFilters={this.advancedFilters()}
                 notify={this.props.notify} showError={this.props.showError} onChange={this.props.onChange}
                 setDownloading={this.props.setDownloading} clear={this.props.clear} isDownloading={this.props.isDownloading}
