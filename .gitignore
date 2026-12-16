@@ -4,3 +4,7 @@ build/
 test/
 dist/
 yarn-error.log
+
+# Cloudflare
+.wrangler/
+test_tmp.pgn

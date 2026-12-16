@@ -97,7 +97,9 @@
   "scripts": {
     "start": "node --openssl-legacy-provider scripts/start.js",
     "build": "node --openssl-legacy-provider scripts/build.js",
-    "test": "export NODE_ENV=test; npx babel ./src --out-dir dist && cucumber-js tests/functionalTests $REPORT -t 'not @skipTests' $EXTRAS",
+    "deploy": "yarn build && npx -y wrangler@4 deploy",
+    "test": "export NODE_ENV=test; npx babel ./src --out-dir dist && cucumber-js tests/functionalTests $REPORT -t 'not @skipTests' $EXTRAS && node --test 'tests/unit/*.test.js'",
+    "test:unit": "export NODE_ENV=test; npx babel ./src --out-dir dist && node --test 'tests/unit/*.test.js'",
     "testUI": "cucumber-js tests/uiTests $REPORT $EXTRAS",
     "testciUI": "cucumber-js tests/uiTests -t 'not @skipci' $REPORT $EXTRAS"
   },

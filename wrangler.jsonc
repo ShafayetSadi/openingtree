@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers static site. Deploy with: yarn deploy
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "openingtree",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "directory": "./build",
+    "not_found_handling": "single-page-application"
+  }
+}
