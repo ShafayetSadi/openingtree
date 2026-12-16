@@ -1,7 +1,7 @@
 import React from 'react'
 import Chessground from 'react-chessground'
 import 'react-chessground/dist/styles/chessground.css'
-import { AccessContext, HttpClient, OAuth2AuthCodePKCE } from '@bity/oauth2-auth-code-pkce';
+import { OAuth2AuthCodePKCE } from '@bity/oauth2-auth-code-pkce';
 
 import {
   Button,
