@@ -18,6 +18,7 @@ import * as SitePolicy from '../../app/SitePolicy'
 import { Radio, FormControlLabel, RadioGroup, FormHelperText, FormControl, FormLabel} from '@material-ui/core';
 import deepEqual from 'deep-equal'
 import { defaultAdvancedFilters } from '../../app/SavedSetup'
+import { DATE_PRESET_CUSTOM, presetFromDate } from '../../app/DatePresets'
 
 export default class Filters extends React.Component {
 
@@ -73,10 +74,22 @@ export default class Filters extends React.Component {
         this.setState({[Constants.FILTER_NAME_OPPONENT]: event.target.value})
     }
     handleFromDate(date) {
-        this.setState({[Constants.FILTER_NAME_FROM_DATE]: date})
+        this.setState({[Constants.FILTER_NAME_FROM_DATE]: date || undefined,
+            [Constants.FILTER_NAME_DATE_PRESET]: DATE_PRESET_CUSTOM})
     }
     handleToDate(date) {
-        this.setState({[Constants.FILTER_NAME_TO_DATE]: date})
+        this.setState({[Constants.FILTER_NAME_TO_DATE]: date || undefined,
+            [Constants.FILTER_NAME_DATE_PRESET]: DATE_PRESET_CUSTOM})
+    }
+    handleDatePreset(key) {
+        if (key === DATE_PRESET_CUSTOM) {
+            this.setState({[Constants.FILTER_NAME_DATE_PRESET]: DATE_PRESET_CUSTOM})
+            return
+        }
+        this.setState({[Constants.FILTER_NAME_DATE_PRESET]: key,
+            [Constants.FILTER_NAME_FROM_DATE]: presetFromDate(key),
+            [Constants.FILTER_NAME_TO_DATE]: undefined})
+        trackEvent(Constants.EVENT_CATEGORY_PGN_LOADER, "DatePreset", key || "all")
     }
 
 
@@ -147,6 +160,7 @@ export default class Filters extends React.Component {
                                 handleDownloadLimitChange={this.handleDownloadLimitChange.bind(this)}
                                 handleFromDate={this.handleFromDate.bind(this)}
                                 handleToDate={this.handleToDate.bind(this)}
+                                handleDatePreset={this.handleDatePreset.bind(this)}
                                 advancedFilters={advancedFilters(this.state)}
                             />
                     </Collapse>

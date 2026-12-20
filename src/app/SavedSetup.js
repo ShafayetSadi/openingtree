@@ -1,4 +1,5 @@
 import * as Constants from './Constants'
+import { isRollingDatePreset, presetFromDate } from './DatePresets'
 
 // Persists the loader setup (source, username, color, advanced filters, variant)
 // in localStorage so a returning visitor does not have to fill the form again.
@@ -29,6 +30,9 @@ export function defaultAdvancedFilters() {
         [Constants.FILTER_NAME_OPPONENT]: '',
         [Constants.FILTER_NAME_FROM_DATE]: undefined,
         [Constants.FILTER_NAME_TO_DATE]: undefined,
+        // '' (no preset), 'custom' (dates picked by hand) or a rolling preset
+        // such as '7d', which is turned into a fromDate again on every load
+        [Constants.FILTER_NAME_DATE_PRESET]: '',
     }
 }
 
@@ -119,6 +123,15 @@ export function deserializeSetup(json) {
             advancedFilters[key] = value
         }
     })
+    // a rolling range like "last 7 days" means last 7 days from today, not from
+    // the day it was saved
+    let preset = advancedFilters[Constants.FILTER_NAME_DATE_PRESET]
+    if (isRollingDatePreset(preset)) {
+        advancedFilters[Constants.FILTER_NAME_FROM_DATE] = presetFromDate(preset)
+        advancedFilters[Constants.FILTER_NAME_TO_DATE] = undefined
+    } else if (preset !== 'custom') {
+        advancedFilters[Constants.FILTER_NAME_DATE_PRESET] = ''
+    }
     return {
         site: raw.site,
         playerName: String(raw.playerName),

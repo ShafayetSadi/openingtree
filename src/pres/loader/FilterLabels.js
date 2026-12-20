@@ -1,5 +1,6 @@
 import {timeControlLabel} from './TimeControlLabels'
 import * as Constants from '../../app/Constants'
+import { datePresetLabel } from '../../app/DatePresets'
 
 export const getTimeControlLabel = timeControlLabel
 
@@ -32,10 +33,21 @@ export function getDownloadLimitLabel(downloadLimit) {
     return downloadLimit>= Constants.MAX_DOWNLOAD_LIMIT?"No limit":`${downloadLimit} games`
 }
 
-export function getFromDateLabel(date) {
-    return date?date.toLocaleDateString('en-US'): 'Big Bang'
+function shortDate(date) {
+    return date.toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'})
 }
 
-export function getToDateLabel(date) {
-    return date?date.toLocaleDateString('en-US'): 'Now'
+export function getDateRangeLabel(preset, fromDate, toDate) {
+    let presetLabel = datePresetLabel(preset)
+    if (preset && presetLabel) {
+        return presetLabel
+    }
+    if (fromDate && toDate) {
+        return `${shortDate(fromDate)} – ${shortDate(toDate)}`
+    } else if (fromDate) {
+        return `Since ${shortDate(fromDate)}`
+    } else if (toDate) {
+        return `Until ${shortDate(toDate)}`
+    }
+    return 'All time'
 }

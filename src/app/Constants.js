@@ -11,6 +11,7 @@ export const FILTER_NAME_OPPONENT = "opponent"
 export const FILTER_NAME_ELO_RANGE = "eloRange"
 export const FILTER_NAME_FROM_DATE = "fromDate"
 export const FILTER_NAME_TO_DATE = "toDate"
+export const FILTER_NAME_DATE_PRESET = "datePreset"
 
 export const SITE_LICHESS = "lichess"
 export const SITE_CHESS_DOT_COM = "chesscom"

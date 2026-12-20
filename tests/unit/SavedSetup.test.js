@@ -70,3 +70,26 @@ test('blocked storage never throws', () => {
     global.window = saved
   }
 })
+
+test('a rolling date preset is worked out again from today on load', () => {
+  const setup = sampleSetup()
+  setup.advancedFilters.datePreset = '7d'
+  setup.advancedFilters.fromDate = new Date('2020-01-01T00:00:00Z')
+  const loaded = S.deserializeSetup(S.serializeSetup(setup))
+  assert.strictEqual(loaded.advancedFilters.datePreset, '7d')
+  const now = new Date()
+  const expected = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)
+  assert.strictEqual(loaded.advancedFilters.fromDate.getTime(), expected.getTime())
+  assert.strictEqual(loaded.advancedFilters.toDate, undefined)
+})
+
+test('custom dates are kept and unknown presets are dropped', () => {
+  const setup = sampleSetup()
+  setup.advancedFilters.datePreset = 'custom'
+  let loaded = S.deserializeSetup(S.serializeSetup(setup))
+  assert.strictEqual(loaded.advancedFilters.datePreset, 'custom')
+  assert.strictEqual(loaded.advancedFilters.fromDate.toISOString(), '2024-03-01T00:00:00.000Z')
+  setup.advancedFilters.datePreset = 'bogus'
+  loaded = S.deserializeSetup(S.serializeSetup(setup))
+  assert.strictEqual(loaded.advancedFilters.datePreset, '')
+})
