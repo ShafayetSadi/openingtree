@@ -824,3 +824,70 @@ body.dark-theme .wdlBar {
 body.dark-theme .weakSpot:focus-visible {
     outline-color: #66E1FF;
 }
+
+/* advanced filters: date range and rating range */
+.filterPanel {
+    margin: 6px 0 4px;
+}
+.filterChips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.customDateRange {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+.dateField {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    flex: 1 1 110px;
+    min-width: 0;
+}
+.dateField .react-datepicker-wrapper,
+.dateField .react-datepicker__input-container,
+.dateField input {
+    width: 100%;
+}
+.dateField input {
+    padding: 4px 6px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+}
+.eloInputs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+}
+.eloInputs .MuiTextField-root {
+    flex: 1 1 0;
+    min-width: 0;
+}
+.eloDash {
+    padding-top: 4px;
+}
+.eloSlider.MuiSlider-root {
+    display: block;
+    width: calc(100% - 24px);
+    margin: 4px 12px 8px;
+}
+.eloSlider .MuiSlider-markLabel {
+    font-size: 0.7rem;
+}
+body.dark-theme .filterChip.MuiChip-outlined {
+    color: #DDD;
+    border-color: #777;
+}
+body.dark-theme .filterChip.MuiChip-outlined:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+body.dark-theme .eloInputs .MuiOutlinedInput-notchedOutline {
+    border-color: #777;
+}
+body.dark-theme .eloInputs input::placeholder {
+    color: #aaa;
+}
