@@ -13,7 +13,7 @@ import cookieManager from '../../app/CookieManager'
 import { Checkbox, FormControlLabel } from '@material-ui/core'
 import { defaultAdvancedFilters, loadSavedSetup, saveSetup, isPersistableSetup,
     isRememberSetupEnabled, setRememberSetupEnabled } from '../../app/SavedSetup'
-import { treeCacheKey, buildTreeRecord, saveTree, loadTree, clearTrees,
+import { treeCacheKey, buildTreeRecord, saveTree, loadTree, clearTrees, clearReviews,
     incrementalFromDate } from '../../app/GameCache'
 
 const SAVE_DELAY_MS = 1500
@@ -278,6 +278,7 @@ export default class PGNLoader extends React.Component {
             this.pendingSave = null
             this.finishedLoad = null
             clearTrees()
+            clearReviews()
             this.activeLoad = null
             this.props.onCacheInfo(null)
         }

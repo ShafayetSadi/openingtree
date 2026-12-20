@@ -7,6 +7,7 @@ import {fetchBookMoves} from '../app/OpeningBook'
 import CookieManager from '../app/CookieManager'
 import { handleDarkMode } from './DarkMode';
 import { gameKey } from '../app/GameCache'
+import { simplifiedFen } from '../app/util'
 
 var maxArrowsDrawn = 0
 
@@ -59,12 +60,39 @@ function onMove(sanOrOrig, dest) {
     const chess = this.chess
     let move = chess.move(moveObj)
     this.setState({ fen: chess.fen(), lastMove: move})
+    return move
 }
 
 
 function onMoveAction(sanOrOrig, dest) {
-    this.onMove(sanOrOrig, dest)
+    let fenBefore = this.chess.fen()
+    let move = this.onMove(sanOrOrig, dest)
     trackEvent(Constants.EVENT_CATEGORY_CHESSBOARD, "Move")
+    if (move && this.boardMoveListener) {
+        this.boardMoveListener({ fenBefore, fenAfter: this.chess.fen(), move })
+    }
+}
+
+// Called with every move made by hand on the board (not by playLine), or
+// null to stop. Used when practising a position.
+function setBoardMoveListener(listener) {
+    this.boardMoveListener = listener
+}
+
+// Arrows to draw instead of the usual ones while the board shows this
+// position: annotation is { fen, shapes: [{ orig, dest, brush }] } or null.
+function setBoardAnnotation(annotation) {
+    this.setState({ boardAnnotation: annotation })
+}
+
+function boardShapes(moves, highlightedMove) {
+    let annotation = this.state.boardAnnotation
+    if (annotation && simplifiedFen(annotation.fen) === simplifiedFen(this.state.fen)) {
+        let shapes = annotation.shapes.map((shape) => ({ ...shape }))
+        maxArrowsDrawn = Math.max(maxArrowsDrawn, shapes.length)
+        return this.fillArray(shapes, maxArrowsDrawn)
+    }
+    return this.autoShapes(moves, highlightedMove)
 }
 
 // Plays a line from the starting position one move at a time, so the move
@@ -399,6 +427,9 @@ function addStateManagement(obj){
     obj.onMove = onMove
     obj.onMoveAction = onMoveAction
     obj.autoShapes = autoShapes
+    obj.boardShapes = boardShapes
+    obj.setBoardAnnotation = setBoardAnnotation
+    obj.setBoardMoveListener = setBoardMoveListener
     obj.updateProcessedGames = updateProcessedGames
     obj.settingsChange = settingsChange
     obj.reset = reset

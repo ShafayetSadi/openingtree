@@ -108,8 +108,11 @@ export default class PGNReader {
                 showError("Failed to load a game", `${playerName}:${playerColor}`)
             } else {
                 let fen = chess.fen()
+                let pgnStats = this.gameResult(pgn,site)
+                // the whole game, so it can be checked with an engine later
+                pgnStats.moves = parsedMoves.map((parsedMove) => parsedMove.moveSan).join(' ')
                 let parsedPGNDetails = {
-                    pgnStats:this.gameResult(pgn,site),
+                    pgnStats:pgnStats,
                     parsedMoves:parsedMoves,
                     latestFen:fen,
                     playerColor:playerColor
