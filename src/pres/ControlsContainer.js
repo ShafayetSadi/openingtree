@@ -16,10 +16,11 @@ import {
 } from 'reactstrap';
 import classnames from 'classnames';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faUser, faList, faCog, faChartBar, faBook, faCrosshairs } from '@fortawesome/free-solid-svg-icons'
+import { faUser, faList, faCog, faChartBar, faBook, faCrosshairs, faExclamationTriangle } from '@fortawesome/free-solid-svg-icons'
 import MovesList from './moves/MovesList'
 import BookMoves from './moves/BookMoves'
 import WeakSpots from './moves/WeakSpots'
+import Mistakes from './moves/Mistakes'
 import {trackEvent} from '../app/Analytics'
 import * as Constants from '../app/Constants'
 import ReportControls from './ReportControls'
@@ -144,6 +145,14 @@ export default class ControlsContainer extends React.Component {
         </NavItem>
         <NavItem>
           <NavLink
+            className={classnames({ active: this.state.activeTab === 'mistakes' })}
+            onClick={() => { this.toggle('mistakes'); }}
+          >
+            <FontAwesomeIcon icon={faExclamationTriangle} /> <span className="tabLabel">Mistakes</span>
+          </NavLink>
+        </NavItem>
+        <NavItem>
+          <NavLink
             className={classnames({ active: this.state.activeTab === 'book' })}
             onClick={() => { this.toggle('book'); }}
           >
@@ -223,6 +232,21 @@ export default class ControlsContainer extends React.Component {
               isOpen={this.state.activeTab === 'weak'}
               switchToUserTab={this.switchToUserTab.bind(this)}
               onSelect={this.showWeakSpot.bind(this)}
+            />
+        </TabPane>
+        <TabPane tabId="mistakes">
+            <Mistakes
+              openingGraph={this.props.openingGraph}
+              settings={this.props.settings}
+              settingsChange={this.props.settingsChange}
+              variant={this.props.variant}
+              gamesProcessed={this.props.gamesProcessed}
+              isDownloading={this.props.isDownloading}
+              isOpen={this.state.activeTab === 'mistakes'}
+              switchToUserTab={this.switchToUserTab.bind(this)}
+              playLine={this.props.playLine}
+              setBoardAnnotation={this.props.setBoardAnnotation}
+              setBoardMoveListener={this.props.setBoardMoveListener}
             />
         </TabPane>
         <TabPane tabId="book">

@@ -67,7 +67,8 @@ export default class MainContainer extends React.Component {
         diagnosticsDataOpen:false,
         variant:selectedVariant,
         update:0,//increase count to force update the component
-        highlightedMove:null
+        highlightedMove:null,
+        boardAnnotation:null
       }
     this.chessboardWidth = this.getChessboardWidth()
 
@@ -179,7 +180,7 @@ export default class MainContainer extends React.Component {
               drawable ={{
                 enabled: true,
                 visible: true,
-                autoShapes: this.autoShapes(playerMoves, this.state.highlightedMove)
+                autoShapes: this.boardShapes(playerMoves, this.state.highlightedMove)
               }}
             />
           </Col>
@@ -212,6 +213,8 @@ export default class MainContainer extends React.Component {
               forceFetchBookMoves={this.forceFetchBookMoves.bind(this)}
               highlightArrow={this.highlightArrow.bind(this)}
               playLine={this.playLine.bind(this)}
+              setBoardAnnotation={this.setBoardAnnotation.bind(this)}
+              setBoardMoveListener={this.setBoardMoveListener.bind(this)}
               oauthManager={this.oauth}
             />
           </Col>

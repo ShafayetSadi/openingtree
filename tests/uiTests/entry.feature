@@ -24,9 +24,10 @@ Feature: Opening Tree Entry
       | 1     | Setup        |
       | 2     | Moves        |
       | 3     | Weak spots   |
-      | 4     | Book         |
-      | 5     | Report       |
-      | 6     | Settings     |
+      | 4     | Mistakes     |
+      | 5     | Book         |
+      | 6     | Report       |
+      | 7     | Settings     |
 
   @select-source
   Scenario Outline: Select source <source>
@@ -45,7 +46,7 @@ Feature: Opening Tree Entry
   # Skip this in CI because clipboardy is difficult to get to work there.
   Scenario: Copy fen
     # Click the report tab.
-    And get tab 5
+    And get tab 6
     And click it
     And get id "fenField"
     And click it
@@ -53,8 +54,8 @@ Feature: Opening Tree Entry
     And it is equal to "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 
   @tab5-elements
-  Scenario Outline: Perform <text> from tab 6 (settings)
-    When get tab 6
+  Scenario Outline: Perform <text> from tab 7 (settings)
+    When get tab 7
     And click it
     And get element from text "<text>"
     And click it
@@ -68,7 +69,7 @@ Feature: Opening Tree Entry
       | Dark mode         |
   @lichess-analysis
   Scenario: Click lichess analysis
-    When get tab 6
+    When get tab 7
     And click it
     And get element from text "Computer analysis"
     And click it

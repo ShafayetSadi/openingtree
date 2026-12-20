@@ -5,9 +5,12 @@ import { serializeSetup } from './SavedSetup'
 // visitor sees their games instantly and only has to fetch games played since.
 
 const DB_NAME = 'openingtree'
-const DB_VERSION = 1
+const DB_VERSION = 2
 const STORE = 'trees'
-const RECORD_VERSION = 1
+// engine analysis of single games, see GameReview.js
+const REVIEW_STORE = 'reviews'
+// 2: games keep their moves, which the Mistakes tab needs
+const RECORD_VERSION = 2
 // each tree can be a few MB; keep only the most recently used ones
 const MAX_TREES = 5
 
@@ -36,6 +39,9 @@ function openDb() {
                 let store = db.createObjectStore(STORE, { keyPath: 'key' })
                 store.createIndex('savedAt', 'savedAt')
             }
+            if (!db.objectStoreNames.contains(REVIEW_STORE)) {
+                db.createObjectStore(REVIEW_STORE, { keyPath: 'key' })
+            }
         }
         request.onsuccess = () => resolve(request.result)
         request.onerror = () => resolve(null)
@@ -50,7 +56,7 @@ function openDb() {
     return dbPromise
 }
 
-function run(mode, action) {
+function run(mode, action, storeName = STORE) {
     return openDb().then((db) => {
         if (!db) {
             return null
@@ -58,8 +64,8 @@ function run(mode, action) {
         return new Promise((resolve) => {
             let result = null
             try {
-                let tx = db.transaction(STORE, mode)
-                let store = tx.objectStore(STORE)
+                let tx = db.transaction(storeName, mode)
+                let store = tx.objectStore(storeName)
                 let request = action(store)
                 if (request) {
                     request.onsuccess = () => { result = request.result }
@@ -180,4 +186,18 @@ function pruneTrees() {
             return null
         })
     })
+}
+
+// Engine analysis is kept per game, whatever setup loaded it. Reviews are
+// small (a few KB a game), so they are not pruned.
+export function loadReview(key) {
+    return run('readonly', (store) => store.get(key), REVIEW_STORE)
+}
+
+export function saveReview(record) {
+    return run('readwrite', (store) => store.put(record), REVIEW_STORE)
+}
+
+export function clearReviews() {
+    return run('readwrite', (store) => store.clear(), REVIEW_STORE)
 }
