@@ -5,7 +5,11 @@ import { serializeSetup } from './SavedSetup'
 // visitor sees their games instantly and only has to fetch games played since.
 
 const DB_NAME = 'openingtree'
-const DB_VERSION = 1
+// 3: a build that was briefly deployed opened the database at version 2 and
+// added a 'reviews' store; the version can never go back down, so upgrade
+// past it and drop that store
+const DB_VERSION = 3
+const OLD_STORES = ['reviews']
 const STORE = 'trees'
 const RECORD_VERSION = 1
 // each tree can be a few MB; keep only the most recently used ones
@@ -36,6 +40,11 @@ function openDb() {
                 let store = db.createObjectStore(STORE, { keyPath: 'key' })
                 store.createIndex('savedAt', 'savedAt')
             }
+            OLD_STORES.forEach((name) => {
+                if (db.objectStoreNames.contains(name)) {
+                    db.deleteObjectStore(name)
+                }
+            })
         }
         request.onsuccess = () => resolve(request.result)
         request.onerror = () => resolve(null)
